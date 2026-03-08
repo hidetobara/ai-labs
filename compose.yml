@@ -6,8 +6,8 @@ services:
     shm_size: '2gb'
     volumes:
       - ./:/app/
-      - /d/obara/myPictures:/pictures/
-      - /home/baraoto/MyPictures/:/pictures2/
+      - /d/obara/myPictures:/pictures37/
+      - /home/baraoto/MyPictures/:/pictures27/
     ports:
       - "7860:7860"
     runtime: nvidia

@@ -15,3 +15,5 @@ $ nvidia-smi.exe -pl 240 -i 1
 # 変換
 python3 convert_diffusers_to_original_stable_diffusion.py --model_path ./tuned/sd15_768b/ --checkpoint_path ./tuned/sd15_spo.safetensors --half --use_safetensors
 
+# 考察
+SD15 1024 サイズ学習は向いてない？
