@@ -21,46 +21,47 @@ NUM_STEPS = 50
 # ノイズ無い状態
 TIMESTEP_START = 0
 # ノイズだらけの状態 最高1000
-TIMESTEP_END = 700
+TIMESTEP_END = 750
 POSITIVE = "(masterpiece), best quality, best composition, "
 NEGATIVE = "low quality, bad anatomy, nsfw, many human, credit, sign, cap, lowres, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, username, missing fingers"
 
 # データセットの定義
 class ImageFolderDataset(Dataset):
-    def __init__(self, root_dir, tokenizer, size=512):
+    def __init__(self, root_dirs, tokenizer, size=512):
         self.image_paths = []
         self.prompts = []
         self.size = size
         
-        for dirpath, _, filenames in os.walk(root_dir):
-            for file in filenames:
-                if not file.lower().endswith(('png', 'jpg', 'jpeg')):
-                    continue
-
-                cells = []
-                for cell in dirpath.split("/")[1:]:
-                    if cell.startswith("__"):
-                        cells = []
-                        break
-                    elif cell.startswith("_"):
+        for root_dir in root_dirs:
+            for dirpath, _, filenames in os.walk(root_dir):
+                for file in filenames:
+                    if not file.lower().endswith(('png', 'jpg', 'jpeg')):
                         continue
-                    cells.append(cell.replace('_', ' '))
-                if len(cells) == 0:
-                    continue
 
-                prompt = ", ".join(cells)
-                img_path = os.path.join(dirpath, file)
-                cap_path = Path(img_path).with_suffix(".cap")
-                if os.path.exists(cap_path):
-                    with open(cap_path, 'r') as f:
-                        for line in f:
-                            prompt = line.strip()
-                            if len(prompt) > 0 and not prompt.startswith("#"):
-                                print("prompt found=", prompt)
-                                break
+                    cells = []
+                    for cell in dirpath.split("/")[1:]:
+                        if cell.startswith("__"):
+                            cells = []
+                            break
+                        elif cell.startswith("_"):
+                            continue
+                        cells.append(cell.replace('_', ' '))
+                    if len(cells) == 0:
+                        continue
 
-                self.image_paths.append(img_path)
-                self.prompts.append(prompt)
+                    prompt = ", ".join(cells)
+                    img_path = os.path.join(dirpath, file)
+                    cap_path = Path(img_path).with_suffix(".cap")
+                    if os.path.exists(cap_path):
+                        with open(cap_path, 'r') as f:
+                            for line in f:
+                                prompt = line.strip()
+                                if len(prompt) > 0 and not prompt.startswith("#"):
+                                    print("prompt found=", prompt)
+                                    break
+
+                    self.image_paths.append(img_path)
+                    self.prompts.append(prompt)
         print("length=", len(self.image_paths), "size=", size, "an example of paths=", dirpath)
         print("prompts=", set(self.prompts), flush=True)
         
@@ -189,7 +190,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Fine Tuning SD1.5")
     parser.add_argument('--image_size', default=1024, type=int, help="image size")
     parser.add_argument('--unet', default=None, help="load unet")
-    parser.add_argument('--images', help="training images")
+    parser.add_argument('--images', nargs='*', help="training images")
     parser.add_argument('--epoch', default=5, type=int, help="epoch")
     parser.add_argument('--batch', default=4, type=int, help="Batch")
     parser.add_argument('--save_model', default="./tuned/sd15", help="save SD1.5")
@@ -206,6 +207,7 @@ if __name__ == "__main__":
         generate_image(args)
 
 # python3 train_sd.py --image_size 512 --images images/ --epoch 20 > train.out &
+# python3 train_sd.py --load_model ./tuned/sd15e/ --image_size 512 --images images/_auto/ images/_v1/ images/_v2/ --epoch 10 > train.out &
 # python3 train_sd.py --load_model ./tuned/sd15/ --prompt_file ./data/test_prompts.txt --image_size 512
 # python3 train_sd.py --image_size 768 --images images/ --epoch 50 --load_model ./tuned/sd15d --unet ./models/chilloutmix.safetensors
 # python3 train_sd.py --image_size 768 --images images/_v2/ --epoch 20 --load_model ./tuned/sd15_all
