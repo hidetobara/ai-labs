@@ -400,6 +400,7 @@ if __name__ == "__main__":
 #
 # 推論:
 # python3 flux2.py --input ./images/_crop/_s1002/ --ref ./images/_ref/style_spo_a.png --output ./output --prompt "change image1 into a realistic photo using Bokeh, she wears Japanese gym uniform in image2" --limit 3
-# python3 flux2.py --input ./images/_crop/_hoshino_asuka/ --ref ./images/_ref/koike_rina.png --output ./output --prompt "change image1 into a realistic photo using Bokeh, change to her face of image2" --limit 10
+# python3 flux2.py --input /pictures27/_raw/schol100x/ --ref /pictures27/_ref/style_spo_f.png --output ./output/100x_f/ --prompt "change image1 into a realistic photo, she wears Japanese gym uniform in image2" --limit 300
+#
 # ファインチューニング済みモデルで推論:
 # python3 flux2.py --input ./images/__tmp/ --output ./output --prompt "..." --model ./finetuned_model --limit 10
