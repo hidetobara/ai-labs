@@ -28,7 +28,7 @@ def crop_and_save_images(input_folder: str, output_folder: str, size: int):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Crop images")
-    parser.add_argument('--size', default=512, type=int, help="Size")
+    parser.add_argument('--size', default=1024, type=int, help="Size")
     parser.add_argument('--inputs', nargs='*', help="input path")
     parser.add_argument('--output', default="images/tmp/", help="output path")
     args = parser.parse_args()

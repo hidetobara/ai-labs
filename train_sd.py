@@ -13,7 +13,7 @@ from PIL import Image
 from safetensors.torch import load_file, save_file
 
 
-LEARNING_RATE = 1e-4
+LEARNING_RATE = 4e-5
 DEVICE = "cuda:0"
 DTYPE = torch.bfloat16
 TOKEN = os.environ["HF_TOKEN"]
@@ -21,7 +21,7 @@ NUM_STEPS = 50
 # ノイズ無い状態
 TIMESTEP_START = 0
 # ノイズだらけの状態 最高1000
-TIMESTEP_END = 750
+TIMESTEP_END = 1000
 POSITIVE = "(masterpiece), best quality, best composition, "
 NEGATIVE = "low quality, bad anatomy, nsfw, many human, credit, sign, cap, lowres, text, error, missing fingers, cropped, worst quality, low quality, jpeg artifacts, signature, watermark, username, missing fingers"
 
