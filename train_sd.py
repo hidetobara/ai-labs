@@ -192,7 +192,7 @@ if __name__ == "__main__":
     parser.add_argument('--unet', default=None, help="load unet")
     parser.add_argument('--images', nargs='*', help="training images")
     parser.add_argument('--epoch', default=5, type=int, help="epoch")
-    parser.add_argument('--batch', default=4, type=int, help="Batch")
+    parser.add_argument('--batch', default=2, type=int, help="Batch")
     parser.add_argument('--save_model', default="./tuned/sd15", help="save SD1.5")
     parser.add_argument('--load_model', default=None)
     parser.add_argument('--init_image', default=None)
@@ -205,6 +205,10 @@ if __name__ == "__main__":
         train(args)
     elif args.load_model and (args.prompt or args.prompt_file):
         generate_image(args)
+
+# ダウンロード不安定児
+# export HF_HUB_DOWNLOAD_TIMEOUT=60
+# export HF_HUB_ENABLE_HF_TRANSFER=0
 
 # python3 train_sd.py --image_size 512 --images images/ --epoch 20 > train.out &
 # python3 train_sd.py --load_model ./tuned/sd15e/ --image_size 512 --images images/_auto/ images/_v1/ images/_v2/ --epoch 10 > train.out &
