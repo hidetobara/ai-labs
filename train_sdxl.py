@@ -12,8 +12,8 @@ from torchvision import transforms
 from PIL import Image
 from safetensors.torch import load_file, save_file
 
-
-LEARNING_RATE = 1e-5
+# 1e-5 だと高い？
+LEARNING_RATE = 5e-6
 DEVICE = "cuda:0"
 DTYPE = torch.bfloat16
 TOKEN = os.environ.get("HF_TOKEN", "")
