@@ -10,6 +10,10 @@ services:
       - /data/share/images:/images/
       - /data/share/output:/app/output/
       - /data/share/output:/output/
+      - hf_cache:/root/.cache/huggingface
     ports:
       - "7860:7860"
     runtime: nvidia
+
+volumes:
+  hf_cache:
