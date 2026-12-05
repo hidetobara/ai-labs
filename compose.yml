@@ -9,6 +9,7 @@ services:
       - /d/obara/myPictures:/pictures37/
       - /data/share/images:/images/
       - /data/share/output:/app/output/
+      - /data/share/output:/output/
     ports:
       - "7860:7860"
     runtime: nvidia
