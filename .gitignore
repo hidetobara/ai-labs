@@ -1,5 +1,6 @@
 .claude/
 
+hf_cache/
 data/
 images/
 seeds/
