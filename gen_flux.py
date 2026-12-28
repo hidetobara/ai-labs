@@ -8,6 +8,8 @@ FLUX で入力フォルダの画像をプロンプトに従って編集する。
 """
 import argparse
 import os
+import re
+import sys
 from pathlib import Path
 
 import torch
@@ -21,6 +23,8 @@ DEFAULT_MODELS = {
 FLUX3_BASE_MODEL = "black-forest-labs/flux-3-image-klein-base"  # 50 steps / guidance 3.5。LoRA 学習向け
 
 IMAGE_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.webp'}
+
+DEFAULT_SIZE = 1024  # 出力画像の縦横 (px)
 
 
 # ---------------------------------------------------------------------------
@@ -94,10 +98,11 @@ def apply_loras(pipe, loras):
 # 推論
 # ---------------------------------------------------------------------------
 
-def generate(pipe, arch, prompt, images, steps, guidance, seed):
+def generate(pipe, arch, prompt, images, steps, guidance, seed, size=DEFAULT_SIZE):
     generator = torch.Generator().manual_seed(seed) if seed is not None else None
     if arch == "flux3":
-        kwargs = dict(prompt=prompt, image=images, generator=generator, output="images")
+        kwargs = dict(prompt=prompt, image=images, generator=generator, output="images",
+                      height=size, width=size)
         if steps is not None:  # 未指定ならモデルの既定 (蒸留版 16 / base 50)
             kwargs["num_inference_steps"] = steps
         return pipe(**kwargs)[0]
@@ -105,6 +110,8 @@ def generate(pipe, arch, prompt, images, steps, guidance, seed):
         return pipe(
             prompt=prompt,
             image=images,
+            height=size,
+            width=size,
             num_inference_steps=steps if steps is not None else 15,
             guidance_scale=guidance if guidance is not None else 4,
             generator=generator,
@@ -112,7 +119,7 @@ def generate(pipe, arch, prompt, images, steps, guidance, seed):
 
 
 def inference(pipe, arch, input_dir, output_dir, prompt, reference=None, start=0, limit=20,
-              steps=None, guidance=None, seed=None):
+              steps=None, guidance=None, seed=None, size=DEFAULT_SIZE):
     """
     入力画像に対してプロンプトを適用して画像を生成
 
@@ -125,6 +132,7 @@ def inference(pipe, arch, input_dir, output_dir, prompt, reference=None, start=0
         reference (str): 参照画像 (2枚目の画像として渡す)
         start (int): 開始インデックス
         limit (int): 処理する画像数の上限
+        size (int): 出力画像の縦横 (px)。16 の倍数
     """
     output_path = Path(output_dir)
     output_path.mkdir(parents=True, exist_ok=True)
@@ -148,7 +156,7 @@ def inference(pipe, arch, input_dir, output_dir, prompt, reference=None, start=0
             if ref_image:
                 images.append(ref_image)
 
-            output_image = generate(pipe, arch, prompt, images, steps, guidance, seed)
+            output_image = generate(pipe, arch, prompt, images, steps, guidance, seed, size)
 
             output_file_path = output_path / f"{image_file.stem}.{arch}.jpg"
             output_image.save(str(output_file_path))
@@ -158,6 +166,18 @@ def inference(pipe, arch, input_dir, output_dir, prompt, reference=None, start=0
             continue
 
     print("Processing complete!")
+
+
+def image_size(value):
+    size = int(value)
+    if size <= 0 or size % 16 != 0:
+        raise argparse.ArgumentTypeError(f"size must be a positive multiple of 16: {value}")
+    return size
+
+
+def expand_size_option(argv):
+    """--s1280 のような短縮形を --size=1280 に展開する。"""
+    return [re.sub(r"^--s(\d+)$", r"--size=\1", arg) for arg in argv]
 
 
 def main():
@@ -173,12 +193,14 @@ def main():
     parser.add_argument('--steps', type=int, help='Inference steps (default: flux3 model default, flux2 15)')
     parser.add_argument('--guidance', type=float, help='Guidance scale (flux3 base only / flux2 default 4)')
     parser.add_argument('--seed', type=int, help='Random seed')
+    parser.add_argument('--size', type=image_size, default=DEFAULT_SIZE,
+                        help=f'Output width and height in px, multiple of 16. --s1280 is short for --size 1280 (default: {DEFAULT_SIZE})')
     parser.add_argument('--no_pup', action='store_true',
                         help='flux3: disable the prompt upsampler (only for prompts that are already full captions)')
     parser.add_argument('--no_offload', action='store_true', help='flux3: keep all components on GPU')
     parser.add_argument('--start', default=0, type=int, help='Start index (optional)')
     parser.add_argument('--limit', default=20, type=int, help='Limit number of images (optional)')
-    args = parser.parse_args()
+    args = parser.parse_args(expand_size_option(sys.argv[1:]))
 
     device = "cuda:0"
     model = args.model or (FLUX3_BASE_MODEL if args.arch == 'flux3' and args.base else DEFAULT_MODELS[args.arch])
@@ -194,7 +216,7 @@ def main():
         apply_loras(pipe, args.loras)
 
     inference(pipe, args.arch, args.input, args.output, args.prompt, args.ref, args.start, args.limit,
-              steps=args.steps, guidance=args.guidance, seed=args.seed)
+              steps=args.steps, guidance=args.guidance, seed=args.seed, size=args.size)
 
 
 if __name__ == "__main__":
@@ -203,7 +225,10 @@ if __name__ == "__main__":
 # 使用例:
 #
 # FLUX.3 Image Klein (既定):
+# python3 gen_flux.py --input /images/_crop/_vrc25/  --output /images/_transfer/_vrc25/cyberpunk_style/ --prompt "change image1 into cyberpunk style using rim light" --limit 3
 # python3 gen_flux.py --input ./images/_crop/_s1002/ --ref ./images/_ref/style_spo_a.png --output ./output --prompt "change image1 into a realistic photo using Bokeh, she wears Japanese gym uniform in image2" --limit 3
+# 出力サイズを 1280x1280 にする (未指定なら 1024x1024):
+# python3 gen_flux.py --s1280 --input ./images/_crop/_s1002/ --output ./output --prompt "..." --limit 3
 # FLUX.3 Image Klein base (50 steps, guidance 3.5):
 # python3 gen_flux.py --base --input ./images/_crop/_s101x/ --output ./output/ --prompt "..." --limit 3
 #
