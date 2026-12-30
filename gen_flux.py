@@ -225,7 +225,7 @@ if __name__ == "__main__":
 # 使用例:
 #
 # FLUX.3 Image Klein (既定):
-# python3 gen_flux.py --input /images/_crop/_vrc25/  --output /images/_transfer/_vrc25/cyberpunk_style/ --prompt "change image1 into cyberpunk style using rim light" --limit 3
+# python3 gen_flux.py --input /images/_transfer1280/_vrc26/game_scene/  --output /images/_transfer1280/_vrc26/cyberpunk_style/ --prompt "change image1 into oil painting style like Kandinsky art" --limit 3
 # python3 gen_flux.py --input ./images/_crop/_s1002/ --ref ./images/_ref/style_spo_a.png --output ./output --prompt "change image1 into a realistic photo using Bokeh, she wears Japanese gym uniform in image2" --limit 3
 # 出力サイズを 1280x1280 にする (未指定なら 1024x1024):
 # python3 gen_flux.py --s1280 --input ./images/_crop/_s1002/ --output ./output --prompt "..." --limit 3
